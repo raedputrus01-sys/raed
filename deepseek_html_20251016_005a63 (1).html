@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام توزيع جدول الحصص الأسبوعي للمرحلة الابتدائية</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .teacher-list, .subject-list {
+            margin-top: 20px;
+        }
+        
+        .teacher-item, .subject-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .alert {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .schedule-container {
+            overflow-x: auto;
+        }
+        
+        .grade-schedule {
+            margin-bottom: 30px;
+        }
+        
+        .grade-title {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 10px;
+            border-radius: 5px 5px 0 0;
+            margin-bottom: 0;
+        }
+        
+        .periods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .period-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .period-item label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: 100%;
+            }
+            
+            .periods-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>نظام توزيع جدول الحصص الأسبوعي</h1>
+            <p>للمرحلة الابتدائية - من الصف الأول إلى السادس</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="teachers">إدارة المعلمين</div>
+            <div class="tab" data-tab="subjects">إدارة المواد</div>
+            <div class="tab" data-tab="schedule">جدول الحصص</div>
+        </div>
+        
+        <div class="tab-content active" id="teachers-tab">
+            <div class="section">
+                <h2>إضافة معلم جديد</h2>
+                <form id="teacher-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacher-name">اسم المعلم</label>
+                            <input type="text" id="teacher-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacher-subject">المادة</label>
+                            <select id="teacher-subject" required>
+                                <option value="">اختر المادة</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الصفوف التي يدرسها</label>
+                            <div class="checkbox-group" id="teacher-grades">
+                                <!-- سيتم ملؤها بالصفوف من 1 إلى 6 -->
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit">إضافة المعلم</button>
+                </form>
+            </div>
+            
+            <div class="section">
+                <h2>قائمة المعلمين</h2>
+                <div id="teacher-list" class="teacher-list">
+                    <!-- سيتم ملؤها بالمعلمين المضافين -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="subjects-tab">
+            <div class="section">
+                <h2>إضافة مادة جديدة</h2>
+                <form id="subject-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="subject-name">اسم المادة</label>
+                            <input type="text" id="subject-name" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>عدد الحصص الأسبوعية لكل صف</label>
+                            <div class="periods-grid" id="subject-periods">
+                                <!-- سيتم ملؤها بحقول عدد الحصص لكل صف -->
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit">إضافة المادة</button>
+                </form>
+            </div>
+            
+            <div class="section">
+                <h2>قائمة المواد</h2>
+                <div id="subject-list" class="subject-list">
+                    <!-- سيتم ملؤها بالمواد المضافة -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="schedule-tab">
+            <div class="section">
+                <h2>توزيع جدول الحصص</h2>
+                <button id="generate-schedule" class="btn-success">توزيع الحصص تلقائياً</button>
+                <div id="schedule-container" class="schedule-container hidden">
+                    <!-- سيتم ملؤها بجداول الصفوف -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        const teachers = [];
+        const subjects = [];
+        const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+        const grades = ['الصف الأول', 'الصف الثاني', 'الصف الثالث', 'الصف الرابع', 'الصف الخامس', 'الصف السادس'];
+        const periodsPerDay = 6;
+        
+        // عناصر DOM
+        const teacherForm = document.getElementById('teacher-form');
+        const teacherList = document.getElementById('teacher-list');
+        const subjectForm = document.getElementById('subject-form');
+        const subjectList = document.getElementById('subject-list');
+        const teacherSubjectSelect = document.getElementById('teacher-subject');
+        const teacherGradesContainer = document.getElementById('teacher-grades');
+        const subjectPeriodsContainer = document.getElementById('subject-periods');
+        const generateScheduleBtn = document.getElementById('generate-schedule');
+        const scheduleContainer = document.getElementById('schedule-container');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // تهيئة الصفوف في واجهة إضافة المعلم
+        function initializeGrades() {
+            teacherGradesContainer.innerHTML = '';
+            grades.forEach(grade => {
+                const checkboxItem = document.createElement('div');
+                checkboxItem.className = 'checkbox-item';
+                checkboxItem.innerHTML = `
+                    <input type="checkbox" id="grade-${grade}" value="${grade}">
+                    <label for="grade-${grade}">${grade}</label>
+                `;
+                teacherGradesContainer.appendChild(checkboxItem);
+            });
+        }
+        
+        // تهيئة حقول عدد الحصص لكل صف في نموذج إضافة المادة
+        function initializeSubjectPeriods() {
+            subjectPeriodsContainer.innerHTML = '';
+            grades.forEach(grade => {
+                const periodItem = document.createElement('div');
+                periodItem.className = 'period-item';
+                periodItem.innerHTML = `
+                    <label for="period-${grade}">${grade}</label>
+                    <input type="number" id="period-${grade}" min="0" max="10" value="0">
+                `;
+                subjectPeriodsContainer.appendChild(periodItem);
+            });
+        }
+        
+        // تحديث قائمة المواد في القائمة المنسدلة
+        function updateSubjectSelect() {
+            teacherSubjectSelect.innerHTML = '<option value="">اختر المادة</option>';
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject.id;
+                option.textContent = subject.name;
+                teacherSubjectSelect.appendChild(option);
+            });
+        }
+        
+        // إضافة معلم جديد
+        teacherForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('teacher-name').value;
+            const subjectId = document.getElementById('teacher-subject').value;
+            
+            // الحصول على الصفوف المحددة
+            const selectedGrades = [];
+            document.querySelectorAll('#teacher-grades input:checked').forEach(checkbox => {
+                selectedGrades.push(checkbox.value);
+            });
+            
+            // التحقق من صحة البيانات
+            if (name && subjectId && selectedGrades.length > 0) {
+                // البحث عن المادة المحددة
+                const subject = subjects.find(s => s.id == subjectId);
+                
+                // حساب عدد الحصص الإجمالي للمعلم
+                let totalPeriods = 0;
+                selectedGrades.forEach(grade => {
+                    totalPeriods += subject.periods[grade] || 0;
+                });
+                
+                // إضافة المعلم إلى القائمة
+                teachers.push({
+                    id: Date.now(), // معرف فريد
+                    name: name,
+                    subject: subject.name,
+                    subjectId: subjectId,
+                    grades: selectedGrades,
+                    periods: totalPeriods,
+                    assignedPeriods: 0
+                });
+                
+                // تحديث واجهة المستخدم
+                updateTeacherList();
+                
+                // إعادة تعيين النموذج
+                teacherForm.reset();
+                
+                // إظهار رسالة نجاح
+                showAlert('تم إضافة المعلم بنجاح', 'success');
+            } else {
+                showAlert('يرجى ملء جميع الحقول بشكل صحيح', 'error');
+            }
+        });
+        
+        // إضافة مادة جديدة
+        subjectForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('subject-name').value;
+            
+            // الحصول على عدد الحصص لكل صف
+            const periods = {};
+            grades.forEach(grade => {
+                const input = document.getElementById(`period-${grade}`);
+                periods[grade] = parseInt(input.value) || 0;
+            });
+            
+            // التحقق من صحة البيانات
+            if (name) {
+                // إضافة المادة إلى القائمة
+                subjects.push({
+                    id: Date.now(), // معرف فريد
+                    name: name,
+                    periods: periods
+                });
+                
+                // تحديث واجهة المستخدم
+                updateSubjectList();
+                updateSubjectSelect();
+                
+                // إعادة تعيين النموذج
+                subjectForm.reset();
+                initializeSubjectPeriods();
+                
+                // إظهار رسالة نجاح
+                showAlert('تم إضافة المادة بنجاح', 'success');
+            } else {
+                showAlert('يرجى ملء جميع الحقول بشكل صحيح', 'error');
+            }
+        });
+        
+        // تحديث قائمة المعلمين
+        function updateTeacherList() {
+            teacherList.innerHTML = '';
+            
+            if (teachers.length === 0) {
+                teacherList.innerHTML = '<p>لا يوجد معلمين مضافين بعد</p>';
+                return;
+            }
+            
+            teachers.forEach(teacher => {
+                const teacherItem = document.createElement('div');
+                teacherItem.className = 'teacher-item';
+                
+                // عرض عدد الحصص لكل صف يدرسه المعلم
+                let gradePeriodsInfo = '';
+                teacher.grades.forEach(grade => {
+                    const subject = subjects.find(s => s.id == teacher.subjectId);
+                    if (subject) {
+                        gradePeriodsInfo += `${grade} (${subject.periods[grade]} حصة) `;
+                    }
+                });
+                
+                teacherItem.innerHTML = `
+                    <div>
+                        <strong>${teacher.name}</strong> - ${teacher.subject} 
+                        (${teacher.periods} حصة إجمالاً)<br>
+                        <small>الصفوف: ${gradePeriodsInfo}</small>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-danger" onclick="removeTeacher(${teacher.id})">حذف</button>
+                    </div>
+                `;
+                teacherList.appendChild(teacherItem);
+            });
+        }
+        
+        // تحديث قائمة المواد
+        function updateSubjectList() {
+            subjectList.innerHTML = '';
+            
+            if (subjects.length === 0) {
+                subjectList.innerHTML = '<p>لا يوجد مواد مضافة بعد</p>';
+                return;
+            }
+            
+            subjects.forEach(subject => {
+                const subjectItem = document.createElement('div');
+                subjectItem.className = 'subject-item';
+                
+                // عرض عدد الحصص لكل صف
+                let periodsInfo = '';
+                grades.forEach(grade => {
+                    if (subject.periods[grade] > 0) {
+                        periodsInfo += `${grade}: ${subject.periods[grade]} حصة `;
+                    }
+                });
+                
+                subjectItem.innerHTML = `
+                    <div>
+                        <strong>${subject.name}</strong><br>
+                        <small>${periodsInfo}</small>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-danger" onclick="removeSubject(${subject.id})">حذف</button>
+                    </div>
+                `;
+                subjectList.appendChild(subjectItem);
+            });
+        }
+        
+        // حذف معلم
+        function removeTeacher(id) {
+            const index = teachers.findIndex(teacher => teacher.id === id);
+            if (index !== -1) {
+                teachers.splice(index, 1);
+                updateTeacherList();
+                showAlert('تم حذف المعلم بنجاح', 'success');
+            }
+        }
+        
+        // حذف مادة
+        function removeSubject(id) {
+            const index = subjects.findIndex(subject => subject.id === id);
+            if (index !== -1) {
+                // التحقق من عدم وجود معلمين مرتبطين بهذه المادة
+                const teachersWithSubject = teachers.filter(teacher => teacher.subjectId == id);
+                if (teachersWithSubject.length > 0) {
+                    showAlert('لا يمكن حذف المادة لأن هناك معلمين مرتبطين بها', 'error');
+                    return;
+                }
+                
+                subjects.splice(index, 1);
+                updateSubjectList();
+                updateSubjectSelect();
+                showAlert('تم حذف المادة بنجاح', 'success');
+            }
+        }
+        
+        // توليد الجدول
+        generateScheduleBtn.addEventListener('click', function() {
+            if (teachers.length === 0) {
+                showAlert('يرجى إضافة معلمين أولاً', 'error');
+                return;
+            }
+            
+            if (subjects.length === 0) {
+                showAlert('يرجى إضافة مواد أولاً', 'error');
+                return;
+            }
+            
+            // إنشاء جدول الحصص لجميع الصفوف
+            const schedule = generateSchedule();
+            
+            // عرض الجدول
+            displaySchedule(schedule);
+            scheduleContainer.classList.remove('hidden');
+            
+            showAlert('تم إنشاء الجدول بنجاح', 'success');
+        });
+        
+        // توليد جدول الحصص
+        function generateSchedule() {
+            // إنشاء هيكل الجدول لكل صف
+            const schedule = {};
+            grades.forEach(grade => {
+                schedule[grade] = {};
+                days.forEach(day => {
+                    schedule[grade][day] = Array(periodsPerDay).fill(null);
+                });
+            });
+            
+            // نسخة من المعلمين للعمل عليها
+            const teachersCopy = JSON.parse(JSON.stringify(teachers));
+            
+            // توزيع الحصص لكل صف
+            grades.forEach(grade => {
+                // المعلمون الذين يدرسون هذا الصف
+                const gradeTeachers = teachersCopy.filter(teacher => 
+                    teacher.grades.includes(grade) && teacher.periods > teacher.assignedPeriods
+                );
+                
+                if (gradeTeachers.length === 0) return;
+                
+                // توزيع الحصص على أيام الأسبوع
+                let dayIndex = 0;
+                let periodIndex = 0;
+                
+                // إنشاء قائمة بالحصص المطلوبة لهذا الصف
+                const requiredLessons = [];
+                subjects.forEach(subject => {
+                    const subjectPeriods = subject.periods[grade] || 0;
+                    for (let i = 0; i < subjectPeriods; i++) {
+                        requiredLessons.push(subject.name);
+                    }
+                });
+                
+                // خلط الحصص عشوائياً
+                shuffleArray(requiredLessons);
+                
+                // توزيع الحصص على الجدول
+                let lessonIndex = 0;
+                days.forEach(day => {
+                    for (let period = 0; period < periodsPerDay; period++) {
+                        if (lessonIndex < requiredLessons.length) {
+                            // العثور على معلم يدرس هذه المادة في هذا الصف
+                            const lessonSubject = requiredLessons[lessonIndex];
+                            const availableTeacher = gradeTeachers.find(teacher => 
+                                teacher.subject === lessonSubject && 
+                                teacher.periods > teacher.assignedPeriods
+                            );
+                            
+                            if (availableTeacher) {
+                                // تعيين الحصة للمعلم
+                                schedule[grade][day][period] = `${availableTeacher.name} - ${lessonSubject}`;
+                                
+                                // زيادة عدد الحصص المخصصة للمعلم
+                                const teacherIndex = teachersCopy.findIndex(t => t.id === availableTeacher.id);
+                                teachersCopy[teacherIndex].assignedPeriods++;
+                                
+                                lessonIndex++;
+                            } else {
+                                // إذا لم يوجد معلم متاح، نترك الحصة فارغة
+                                schedule[grade][day][period] = '---';
+                            }
+                        } else {
+                            // لا توجد حصص متبقية
+                            schedule[grade][day][period] = '---';
+                        }
+                    }
+                });
+            });
+            
+            return schedule;
+        }
+        
+        // دالة لخلط المصفوفة عشوائياً
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // عرض جدول الحصص
+        function displaySchedule(schedule) {
+            scheduleContainer.innerHTML = '';
+            
+            grades.forEach(grade => {
+                const gradeSchedule = document.createElement('div');
+                gradeSchedule.className = 'grade-schedule';
+                
+                const gradeTitle = document.createElement('h3');
+                gradeTitle.className = 'grade-title';
+                gradeTitle.textContent = grade;
+                gradeSchedule.appendChild(gradeTitle);
+                
+                const table = document.createElement('table');
+                
+                // رأس الجدول
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                
+                const dayHeader = document.createElement('th');
+                dayHeader.textContent = 'اليوم';
+                headerRow.appendChild(dayHeader);
+                
+                for (let i = 1; i <= periodsPerDay; i++) {
+                    const periodHeader = document.createElement('th');
+                    periodHeader.textContent = `الحصة ${i}`;
+                    headerRow.appendChild(periodHeader);
+                }
+                
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+                
+                // جسم الجدول
+                const tbody = document.createElement('tbody');
+                
+                days.forEach(day => {
+                    const row = document.createElement('tr');
+                    
+                    // خلية اليوم
+                    const dayCell = document.createElement('td');
+                    dayCell.textContent = day;
+                    row.appendChild(dayCell);
+                    
+                    // خلايا الحصص
+                    schedule[grade][day].forEach(period => {
+                        const periodCell = document.createElement('td');
+                        periodCell.textContent = period || '---';
+                        row.appendChild(periodCell);
+                    });
+                    
+                    tbody.appendChild(row);
+                });
+                
+                table.appendChild(tbody);
+                gradeSchedule.appendChild(table);
+                scheduleContainer.appendChild(gradeSchedule);
+            });
+        }
+        
+        // إظهار رسالة تنبيه
+        function showAlert(message, type) {
+            // إزالة أي رسالة سابقة
+            const existingAlert = document.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // إنشاء رسالة جديدة
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            // إضافة الرسالة في أعلى الصفحة
+            document.querySelector('.container').insertBefore(alert, document.querySelector('header'));
+            
+            // إزالة الرسالة بعد 3 ثواني
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+        
+        // تبديل علامات التبويب
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // إزالة النشاط من جميع علامات التبويب والمحتويات
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // إضافة النشاط للعلامة والمحتوى المحددين
+                tab.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+        
+        // التهيئة الأولية
+        initializeGrades();
+        initializeSubjectPeriods();
+        updateTeacherList();
+        updateSubjectList();
+        
+        // إضافة بعض المواد الافتراضية للمساعدة في الاختبار
+        const defaultSubjects = [
+            { 
+                id: 1, 
+                name: 'اللغة العربية', 
+                periods: {
+                    'الصف الأول': 5,
+                    'الصف الثاني': 5,
+                    'الصف الثالث': 5,
+                    'الصف الرابع': 5,
+                    'الصف الخامس': 5,
+                    'الصف السادس': 5
+                }
+            },
+            { 
+                id: 2, 
+                name: 'الرياضيات', 
+                periods: {
+                    'الصف الأول': 5,
+                    'الصف الثاني': 5,
+                    'الصف الثالث': 5,
+                    'الصف الرابع': 5,
+                    'الصف الخامس': 5,
+                    'الصف السادس': 5
+                }
+            },
+            { 
+                id: 3, 
+                name: 'العلوم', 
+                periods: {
+                    'الصف الأول': 2,
+                    'الصف الثاني': 2,
+                    'الصف الثالث': 3,
+                    'الصف الرابع': 3,
+                    'الصف الخامس': 3,
+                    'الصف السادس': 3
+                }
+            },
+            { 
+                id: 4, 
+                name: 'التربية الإسلامية', 
+                periods: {
+                    'الصف الأول': 3,
+                    'الصف الثاني': 3,
+                    'الصف الثالث': 3,
+                    'الصف الرابع': 3,
+                    'الصف الخامس': 3,
+                    'الصف السادس': 3
+                }
+            },
+            { 
+                id: 5, 
+                name: 'اللغة الإنجليزية', 
+                periods: {
+                    'الصف الأول': 2,
+                    'الصف الثاني': 2,
+                    'الصف الثالث': 3,
+                    'الصف الرابع': 3,
+                    'الصف الخامس': 3,
+                    'الصف السادس': 3
+                }
+            },
+            { 
+                id: 6, 
+                name: 'التربية الفنية', 
+                periods: {
+                    'الصف الأول': 2,
+                    'الصف الثاني': 2,
+                    'الصف الثالث': 2,
+                    'الصف الرابع': 2,
+                    'الصف الخامس': 2,
+                    'الصف السادس': 2
+                }
+            },
+            { 
+                id: 7, 
+                name: 'التربية البدنية', 
+                periods: {
+                    'الصف الأول': 2,
+                    'الصف الثاني': 2,
+                    'الصف الثالث': 2,
+                    'الصف الرابع': 2,
+                    'الصف الخامس': 2,
+                    'الصف السادس': 2
+                }
+            }
+        ];
+        
+        defaultSubjects.forEach(subject => {
+            subjects.push(subject);
+        });
+        
+        updateSubjectList();
+        updateSubjectSelect();
+    </script>
+</body>
+</html>
